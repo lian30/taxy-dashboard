@@ -307,12 +307,15 @@ elif halaman == "📚 Literasi & Kepatuhan":
 
     with col2:
         st.subheader("% Lapor SPT: Aktif vs Tidak Aktif Taxy")
-        kp_taxy = df_f.groupby('aktif_taxy')['lapor_spt'].mean()*100
-        fig = px.bar(x=['Tidak Aktif','Aktif Taxy'], y=kp_taxy.values,
-                     color=['Tidak Aktif','Aktif Taxy'],
+        # Pakai df (dataset penuh) agar selalu ada 2 grup meski filter aktif
+        kp_taxy = df.groupby('aktif_taxy')['lapor_spt'].mean().reset_index()
+        kp_taxy['label'] = kp_taxy['aktif_taxy'].map({0:'Tidak Aktif', 1:'Aktif Taxy'})
+        kp_taxy['pct']   = kp_taxy['lapor_spt'] * 100
+        fig = px.bar(kp_taxy, x='label', y='pct',
+                     color='label',
                      color_discrete_map={'Tidak Aktif':'#9E9E9E','Aktif Taxy':'#4CAF50'},
-                     labels={'x':'Status','y':'% Lapor SPT'},
-                     text=[f'{v:.1f}%' for v in kp_taxy.values])
+                     labels={'label':'Status','pct':'% Lapor SPT'},
+                     text=kp_taxy['pct'].apply(lambda v: f'{v:.1f}%'))
         fig.update_traces(textposition='outside')
         fig.update_layout(showlegend=False, yaxis_range=[0,100])
         st.plotly_chart(fig, use_container_width=True)
@@ -387,4 +390,4 @@ elif halaman == "🧪 A/B Testing":
 
 # ── FOOTER ────────────────────────────────────────────────────
 st.sidebar.divider()
-st.sidebar.caption("© 2024 Taxy — Capstone Project\nData Science & Analytics")
+st.sidebar.caption("© 2026 Taxy — Capstone Project\nData Science & Analytics")
